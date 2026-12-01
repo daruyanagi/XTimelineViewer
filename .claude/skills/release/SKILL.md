@@ -61,6 +61,15 @@ gh pr list --repo microsoft/winget-pkgs --search "daruyanagi.XTimelineViewer" --
 
 判定は数時間〜1 日ほどかかるので、タグ push 直後に見て `OPEN` なら後で見直す。
 
+**PR の installer マニフェストの中身も見る。** `winget-releaser`（Komac）は前版のマニフェストを
+引き継ぐので、前版の誤りもそのまま持ち越される。少なくとも次を確認する:
+
+- `MinimumOSVersion` が `10.0.19041.0`（#436 以降の下限）
+- `NestedInstallerFiles` は `xtv.exe` → `xtv` だけ。**`PortableCommandAlias` をファイル名と
+  大文字小文字だけ違う名前にしない**。winget v1.30 以降はエイリアスを元ファイルの隣に
+  ハードリンクで作るため、`XTimelineViewer.exe` → `xtimelineviewer` だと本体を消して
+  インストールが失敗する（#443、microsoft/winget-cli#6308）
+
 ## 注意
 - バージョンは csproj（3桁）と appxmanifest（4桁 `X.Y.Z.0`）で食い違わせない。過去 v1.3.1 で更新漏れによりタグを打ち直した。
 - arm64 の ZIP に x64 の WebView2 が混入すると arm64 端末で `BadImageFormatException` になる。`Release.ps1` / CI は `-p:EffectivePlatform=<arch>` を指定済み（#267）。手を入れる場合は崩さないこと。
