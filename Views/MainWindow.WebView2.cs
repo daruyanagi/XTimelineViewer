@@ -774,9 +774,12 @@ namespace XTimelineViewer.Views
                 XamlRoot             = xamlRoot
             };
 
-            // ContentDialog の既定の最大幅は 548。これを上げないと、上で
-            // 計算した幅がそこで頭打ちになって効かない。
-            dlg.Resources["ContentDialogMaxWidth"] = 1200d;
+            // ContentDialog の既定の最大幅・最大高さ（548 / 約 756）を上げる。
+            // 上げないと、計算した WebView のサイズがそこで頭打ちになり、
+            // はみ出した下端がダイアログに切り取られてスクロールもできない（#444）。
+            // 画面からはみ出さないよう、上限はウィンドウのサイズにする。
+            dlg.Resources["ContentDialogMaxWidth"]  = (double)rootSize.Width;
+            dlg.Resources["ContentDialogMaxHeight"] = (double)rootSize.Height;
 
             if (homepageUri is not null)
                 dlg.SecondaryButtonClick += (s, e) =>
