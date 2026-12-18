@@ -47,8 +47,24 @@ namespace XTimelineViewer.Views.Controls
             HeaderGrid.DoubleTapped += (_, _) =>
             {
                 SetFocus();
-                _webView.Source = new Uri(Config.Url);
+                ReloadBaseUrl();
             };
+        }
+
+        /// <summary>
+        /// ベース URL（<see cref="TimelineConfig.Url"/>）を読み込み直す。ヘッダーのダブルクリック用。
+        ///
+        /// <c>WebView2.Source</c> への代入は依存関係プロパティの更新なので、値が前回と
+        /// 同じ Uri だと何も起きない（リストのタイムラインで再読み込みされなかった原因）。
+        /// CoreWebView2.Navigate は同じ URL でも必ずナビゲートする。
+        /// </summary>
+        internal void ReloadBaseUrl()
+        {
+            if (!Uri.TryCreate(Config.Url, UriKind.Absolute, out var uri)) return;
+            if (_webView.CoreWebView2 is { } core)
+                core.Navigate(uri.AbsoluteUri);
+            else
+                _webView.Source = uri;  // 初期化前は Source に任せる（初期化後にここへ遷移する）
         }
 
         // ── フォーカス ───────────────────────────────────────
