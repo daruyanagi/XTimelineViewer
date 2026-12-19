@@ -908,6 +908,9 @@ namespace XTimelineViewer.Views
             {
                 var env = await GetOrCreateProfileEnvAsync(cfg.ProfileId);
                 await webView.EnsureCoreWebView2Async(env);
+                // パスワードの保存を有効にする (#440)。セッション切れでペイン内から再ログインしたときも
+                // 保存の確認を出す。プロファイル単位の設定で、同じプロファイルの WebView2 で共有される。
+                webView.CoreWebView2.Profile.IsPasswordAutosaveEnabled = true;
                 webView.CoreWebView2.SourceChanged += (s, e) =>
                 {
                     bool diverged = !UrlHelper.IsOnBaseUrl(webView.CoreWebView2.Source, cfg.Url);
