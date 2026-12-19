@@ -52,6 +52,10 @@ namespace XTimelineViewer.Views.Controls
             var env = await CoreWebView2Environment.CreateWithOptionsAsync("", folder, options);
             await LoginWebView.EnsureCoreWebView2Async(env);
 
+            // パスワードの保存を有効にする (#440)。既定は false で、保存の確認が一度も出なかった。
+            // プロファイル単位の設定なので、同じプロファイルのペインでの再ログインにも効く。
+            LoginWebView.CoreWebView2.Profile.IsPasswordAutosaveEnabled = true;
+
             LoginWebView.CoreWebView2.Profile.PreferredColorScheme = this.ActualTheme switch
             {
                 ElementTheme.Light => CoreWebView2PreferredColorScheme.Light,
